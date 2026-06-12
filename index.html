@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go Wild Wildlife Park | Animal Database</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #2d6a4f; --primary-dark: #1b4d3e; --primary-light: #40916c; --dark: #1e293b; --gray: #64748b; --light: #f8fafc; --white: #ffffff; --shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); color: var(--dark); }
+        body.dark { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #e2e8f0; }
+        body.dark .card, body.dark .stat-card, body.dark .table-container, body.dark .search-section, body.dark .form-container, body.dark .navbar { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+        .navbar { background: var(--white); box-shadow: var(--shadow); position: sticky; top: 0; z-index: 1000; border-bottom: 3px solid var(--primary); }
+        .nav-container { max-width: 1400px; margin: 0 auto; padding: 0.8rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { display: flex; align-items: center; gap: 0.75rem; font-size: 1.5rem; font-weight: 800; color: var(--primary); text-decoration: none; }
+        .logo i { font-size: 1.8rem; }
+        .nav-menu { display: flex; gap: 0.3rem; flex-wrap: wrap; list-style: none; }
+        .nav-menu a { color: var(--dark); text-decoration: none; padding: 0.6rem 1.1rem; border-radius: 40px; transition: all 0.25s; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+        .nav-menu a:hover, .nav-menu a.active { background: var(--primary); color: white; }
+        .theme-toggle { background: var(--light); border: none; padding: 0.6rem; border-radius: 50%; cursor: pointer; width: 40px; height: 40px; }
+        .hamburger { display: none; font-size: 1.5rem; cursor: pointer; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 1.8rem; }
+        .hero { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); border-radius: 24px; padding: 2rem; margin-bottom: 2rem; color: white; position: relative; overflow: hidden; }
+        .hero::before { content: "🦁"; position: absolute; right: 20px; bottom: 10px; font-size: 6rem; opacity: 0.1; }
+        .hero h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--white); padding: 1.2rem; border-radius: 16px; text-align: center; box-shadow: var(--shadow); transition: transform 0.2s; cursor: pointer; }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-icon { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
+        .stat-number { font-size: 2rem; font-weight: 800; color: var(--primary); }
+        .stat-label { font-size: 0.8rem; color: var(--gray); }
+        .section-title { font-size: 1.3rem; font-weight: 700; margin: 1.5rem 0 1rem; display: flex; align-items: center; gap: 0.6rem; }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.3rem; margin-bottom: 1.5rem; }
+        .card { background: var(--white); border-radius: 16px; padding: 1.3rem; box-shadow: var(--shadow); transition: all 0.25s; border: 1px solid rgba(0,0,0,0.03); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+        .card-icon { font-size: 2.2rem; margin-bottom: 0.8rem; }
+        .card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--primary); }
+        .table-container { background: var(--white); border-radius: 16px; overflow-x: auto; box-shadow: var(--shadow); }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .data-table th { background: var(--primary); color: white; padding: 0.9rem 1rem; text-align: left; font-weight: 600; }
+        .data-table td { padding: 0.8rem 1rem; border-bottom: 1px solid #e2e8f0; }
+        .data-table tr:hover { background: rgba(45,106,79,0.05); }
+        .search-section { background: var(--white); border-radius: 16px; padding: 1.2rem; margin-bottom: 1.5rem; box-shadow: var(--shadow); }
+        .search-box { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .search-input { flex: 2; padding: 0.8rem 1.2rem; border: 1px solid #cbd5e1; border-radius: 60px; font-size: 0.9rem; }
+        .search-input:focus { outline: none; border-color: var(--primary); }
+        .search-select { padding: 0.8rem 1rem; border: 1px solid #cbd5e1; border-radius: 60px; background: var(--white); cursor: pointer; }
+        .btn { background: var(--primary); color: white; border: none; padding: 0.8rem 1.8rem; border-radius: 60px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn:hover { background: var(--primary-dark); transform: scale(1.02); }
+        .form-container { background: var(--white); border-radius: 20px; padding: 2rem; max-width: 600px; margin: 0 auto; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.85rem; }
+        .form-group input, .form-group select { width: 100%; padding: 0.8rem 1rem; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 0.9rem; }
+        .badge { display: inline-block; padding: 0.25rem 0.7rem; border-radius: 50px; font-size: 0.7rem; font-weight: 600; }
+        .badge-senior { background: #f59e0b; color: #1e293b; }
+        .badge-standard { background: #3b82f6; color: white; }
+        .badge-junior { background: #10b981; color: white; }
+        .badge-male { background: #2563eb; color: white; }
+        .badge-female { background: #db2777; color: white; }
+        .badge-critical { background: #dc2626; color: white; }
+        .badge-vulnerable { background: #eab308; color: #1e293b; }
+        .badge-threatened { background: #f59e0b; color: #1e293b; }
+        .footer { background: var(--dark); color: #94a3b8; text-align: center; padding: 1.5rem; margin-top: 2rem; }
+        @media (max-width: 800px) { .hamburger { display: block; } .nav-menu { position: fixed; left: -100%; top: 70px; flex-direction: column; background: var(--white); width: 100%; padding: 1.5rem; transition: 0.3s; z-index: 999; } .nav-menu.active { left: 0; } .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="#" class="logo" onclick="showPage('home'); return false;"><i class="fas fa-tree"></i> Go Wild <span style="color:var(--dark);">Wildlife Park</span></a>
+        <div class="hamburger" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="#" onclick="showPage('home')"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="#" onclick="showPage('animals')"><i class="fas fa-paw"></i> Animals</a></li>
+            <li><a href="#" onclick="showPage('keepers')"><i class="fas fa-user-shield"></i> Keepers</a></li>
+            <li><a href="#" onclick="showPage('enclosures')"><i class="fas fa-building"></i> Enclosures</a></li>
+            <li><a href="#" onclick="showPage('species')"><i class="fas fa-leaf"></i> Species</a></li>
+            <li><a href="#" onclick="showPage('diets')"><i class="fas fa-utensils"></i> Diets</a></li>
+            <li><a href="#" onclick="showPage('add')"><i class="fas fa-plus-circle"></i> Add Animal</a></li>
+            <li><a href="#" onclick="showPage('search')"><i class="fas fa-search"></i> Search</a></li>
+            <li><a href="#" onclick="showPage('report')"><i class="fas fa-flag-checkered"></i> Dave & Temi</a></li>
+        </ul>
+        <button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+    </div>
+</nav>
+
+<div class="container" id="mainContent">
+    <!-- HOME PAGE -->
+    <div id="homePage">
+        <div class="hero"><h1><i class="fas fa-tree"></i> Welcome to Go Wild Wildlife Park</h1><p>Est. 2000 | Wollombi, NSW, Australia | Protecting endangered species worldwide</p></div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="section-title"><i class="fas fa-chart-pie"></i> Park Analytics</div>
+        <div class="card-grid">
+            <div class="card"><h3>Animals per Enclosure</h3><canvas id="enclosureChart" height="180"></canvas></div>
+            <div class="card"><h3>Conservation Status</h3><canvas id="conservationChart" height="180"></canvas></div>
+        </div>
+        <div class="section-title"><i class="fas fa-compass"></i> Quick Navigation</div>
+        <div class="card-grid">
+            <div class="card"><div class="card-icon">🦒</div><h3>Animal Database</h3><p>View all animals in the park</p><a href="#" onclick="showPage('animals')" class="btn" style="display:inline-block; padding:0.4rem 1rem; font-size:0.8rem;">Browse</a></div>
+            <div class="card"><div class="card-icon">👨‍🌾</div><h3>Keeper Management</h3><p>Staff and their animals</p><a href="#" onclick="showPage('keepers')" class="btn" style="display:inline-block; padding:0.4rem 1rem; font-size:0.8rem;">View</a></div>
+            <div class="card"><div class="card-icon">📊</div><h3>Dave & Temi Report</h3><p>Senior keepers summary</p><a href="#" onclick="showPage('report')" class="btn" style="display:inline-block; padding:0.4rem 1rem; font-size:0.8rem;">Report</a></div>
+        </div>
+    </div>
+
+    <!-- ANIMALS PAGE -->
+    <div id="animalsPage" style="display:none;">
+        <div class="hero" style="padding:1.2rem;"><h1><i class="fas fa-paw"></i> Animal Database</h1><p>Complete records of all animals at Go Wild</p></div>
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="animalSearch" class="search-input" placeholder="Search by name, species, keeper..." onkeyup="filterAnimals()">
+                <select id="speciesFilter" class="search-select" onchange="filterAnimals()">
+                    <option value="">All Species</option>
+                    <option>Gorilla</option><option>Orang-utan</option><option>Lion</option><option>Elephant</option>
+                    <option>Crocodile</option><option>Rhinoceros</option><option>Leopard</option><option>Penguin</option>
+                </select>
+            </div>
+        </div>
+        <div class="table-container"><table class="data-table"><thead><tr><th>ID</th><th>Name</th><th>Gender</th><th>Year</th><th>Keeper</th><th>Enclosure</th><th>Species</th><th>Diet</th><th>Conservation</th></tr></thead><tbody id="animalsTable"></tbody></table></div>
+    </div>
+
+    <!-- KEEPERS PAGE -->
+    <div id="keepersPage" style="display:none;"><div class="hero" style="padding:1.2rem;"><h1><i class="fas fa-user-shield"></i> Wildlife Keepers</h1><p>Dedicated staff caring for our animals</p></div><div class="card-grid" id="keepersGrid"></div></div>
+
+    <!-- ENCLOSURES PAGE -->
+    <div id="enclosuresPage" style="display:none;"><div class="hero" style="padding:1.2rem;"><h1><i class="fas fa-building"></i> Enclosures & Habitats</h1><p>Specially designed animal habitats</p></div><div class="card-grid" id="enclosuresGrid"></div></div>
+
+    <!-- SPECIES PAGE -->
+    <div id="speciesPage" style="display:none;"><div class="hero" style="padding:1.2rem;"><h1><i class="fas fa-leaf"></i> Species Directory</h1><p>Biodiversity at Go Wild Wildlife Park</p></div><div class="table-container"><table class="data-table"><thead><tr><th>ID</th><th>Species</th><th>Group</th><th>Lifestyle</th><th>Conservation</th></tr></thead><tbody id="speciesTable"></tbody></table></div></div>
+
+    <!-- DIETS PAGE -->
+    <div id="dietsPage" style="display:none;"><div class="hero" style="padding:1.2rem;"><h1><i class="fas fa-utensils"></i> Feeding Schedules</h1><p>Dietary plans per species</p></div><div class="card-grid" id="dietsGrid"></div></div>
+
+    <!-- ADD ANIMAL PAGE -->
+    <div id="addPage" style="display:none;"><div class="hero" style="padding:1.2rem;"><h1><i class="fas fa-plus-circle"></i> Register New Animal</h1><p>Add a new animal to the park database</p></div><div class="form-container"><form onsubmit="addAnimalToList(); return false;"><div class="form-group"><label>Animal Name</label><input type="text" id="newName" required></div><div class="form-group"><label>Gender</label><select id="newGender"><option value="M">Male (M)</option><option value="F">Female (F)</option></select></div><div class="form-group"><label>Year Arrived</label><input type="number" id="newYear" min="2000" max="2025" required></div><div class="form-group"><label>Species</label><select id="newSpecies"><option>Gorilla</option><option>Orang-utan</option><option>Lion</option><option>Elephant</option><option>Rhinoceros</option><option>Crocodile</option><option>Leopard</option><option>Penguin</option></select></div><div class="form-group"><label>Diet</label><select id="newDiet"><option>Omnivore</option><option>Herbivore</option><option>Carnivore</option></select></div><div class="form-group"><label>Keeper</label><select id="newKeeper"><option>Dave</option><option>Kayden</option><option>Suki</option><option>Temi</option></select></div><div class="form-group"><label>Enclosure</label><select id="newEnclosure"><option>Glass</option><option>Moat</option><option>Fence</option><option>Walled</option><option>Pen</option></select></div><button type="submit" class="btn">Register Animal</button><div id="addMsg" style="margin-top:1rem; text-align:center;"></div></form></div></div>
+
+    <!-- SEARCH PAGE -->
+    <div id="searchPage" style="display:none;"><div class="hero" style="padding:1.2rem;"><h1><i class="fas fa-search"></i> Advanced Search</h1><p>Find animals across all records</p></div><div class="search-section"><div class="search-box"><input type="text" id="globalSearchInput" class="search-input" placeholder="Search by name, species, keeper, enclosure..."><button class="btn" onclick="globalSearch()"><i class="fas fa-search"></i> Search</button></div></div><div id="globalSearchResults"></div></div>
+
+    <!-- REPORT PAGE -->
+    <div id="reportPage" style="display:none;"><div class="hero" style="padding:1.2rem;"><h1><i class="fas fa-flag-checkered"></i> Dave & Temi Report</h1><p>Senior keepers and their assigned animals</p></div><div class="card-grid" id="reportGrid"></div><div class="stat-card" style="text-align:center; margin-top:1rem;" id="totalReportCount"></div></div>
+</div>
+
+<footer class="footer"><p><i class="fas fa-copyright"></i> 2026 Go Wild Wildlife Park | Database Management System | Protecting endangered wildlife</p></footer>
+
+<script>
+    // ============================================================
+    // REAL DATABASE DATA from your CSV files (Go Wild Wildlife Park)
+    // ============================================================
+    
+    let animalsData = [
+        { id: 'A04', name: 'Oliver', gender: 'M', year: 2011, keeper: 'Dave', enclosure: 'Glass', species: 'Gorilla', diet: 'Omnivore', conservation: 'Threatened' },
+        { id: 'A06', name: 'Roger', gender: 'M', year: 2000, keeper: 'Kayden', enclosure: 'Fence', species: 'Orang-utan', diet: 'Omnivore', conservation: 'Critically Endangered' },
+        { id: 'A07', name: 'Clive', gender: 'M', year: 2013, keeper: 'Dave', enclosure: 'Moat', species: 'Rhinoceros', diet: 'Herbivore', conservation: 'Critically Endangered' },
+        { id: 'A08', name: 'Eddie', gender: 'M', year: 2016, keeper: 'Kayden', enclosure: 'Fence', species: 'Crocodile', diet: 'Carnivore', conservation: 'Vulnerable' },
+        { id: 'A09', name: 'Arnie', gender: 'M', year: 2012, keeper: 'Suki', enclosure: 'Walled', species: 'Elephant', diet: 'Herbivore', conservation: 'Threatened' },
+        { id: 'A10', name: 'Gavin', gender: 'M', year: 2015, keeper: 'Suki', enclosure: 'Pen', species: 'Armadillo', diet: 'Omnivore', conservation: 'Endangered' },
+        { id: 'A11', name: 'Lucy', gender: 'F', year: 2011, keeper: 'Temi', enclosure: 'Glass', species: 'Giant Tortoise', diet: 'Herbivore', conservation: 'Vulnerable' },
+        { id: 'A12', name: 'Robbie', gender: 'M', year: 2017, keeper: 'Temi', enclosure: 'Fence', species: 'Lion', diet: 'Carnivore', conservation: 'Vulnerable' },
+        { id: 'A13', name: 'Laura', gender: 'F', year: 2018, keeper: 'Kayden', enclosure: 'Walled', species: 'Raccoon', diet: 'Omnivore', conservation: 'Least Concern' },
+        { id: 'A14', name: 'Casey', gender: 'F', year: 2013, keeper: 'Dave', enclosure: 'Pen', species: 'Leopard', diet: 'Carnivore', conservation: 'Threatened' },
+        { id: 'A15', name: 'Trevor', gender: 'M', year: 2000, keeper: 'Kayden', enclosure: 'Pen', species: 'Chinchilla', diet: 'Herbivore', conservation: 'Endangered' },
+        { id: 'A16', name: 'Polly', gender: 'F', year: 2017, keeper: 'Suki', enclosure: 'Glass', species: 'Tamarin', diet: 'Omnivore', conservation: 'Critically Endangered' },
+        { id: 'A17', name: 'Sarah', gender: 'F', year: 2015, keeper: 'Temi', enclosure: 'Fence', species: 'Penguin', diet: 'Omnivore', conservation: 'Threatened' },
+        { id: 'A18', name: 'Stan', gender: 'M', year: 2018, keeper: 'Temi', enclosure: 'Walled', species: 'Sea Turtle', diet: 'Omnivore', conservation: 'Endangered' },
+        { id: 'A19', name: 'Kara', gender: 'F', year: 2001, keeper: 'Dave', enclosure: 'Pen', species: 'Sloth', diet: 'Omnivore', conservation: 'Endangered' },
+        { id: 'A20', name: 'Henry', gender: 'M', year: 2003, keeper: 'Kayden', enclosure: 'Moat', species: 'Kakapo', diet: 'Herbivore', conservation: 'Endangered' },
+        { id: 'A22', name: 'Eliza', gender: 'F', year: 2003, keeper: 'Suki', enclosure: 'Glass', species: 'Elephant', diet: 'Herbivore', conservation: 'Threatened' },
+        { id: 'A23', name: 'George', gender: 'M', year: 2000, keeper: 'Dave', enclosure: 'Fence', species: 'Gorilla', diet: 'Omnivore', conservation: 'Threatened' },
+        { id: 'A24', name: 'Carlos', gender: 'M', year: 2017, keeper: 'Kayden', enclosure: 'Walled', species: 'Crocodile', diet: 'Carnivore', conservation: 'Vulnerable' },
+        { id: 'A25', name: 'Lenie', gender: 'F', year: 2015, keeper: 'Temi', enclosure: 'Pen', species: 'Lion', diet: 'Carnivore', conservation: 'Vulnerable' },
+        { id: 'A26', name: 'Roberta', gender: 'F', year: 2018, keeper: 'Kayden', enclosure: 'Moat', species: 'Raccoon', diet: 'Omnivore', conservation: 'Least Concern' },
+        { id: 'A27', name: 'Peter', gender: 'M', year: 2001, keeper: 'Suki', enclosure: 'Glass', species: 'Penguin', diet: 'Omnivore', conservation: 'Threatened' },
+        { id: 'A28', name: 'Percy', gender: 'M', year: 2003, keeper: 'Temi', enclosure: 'Fence', species: 'Penguin', diet: 'Omnivore', conservation: 'Threatened' },
+        { id: 'A29', name: 'Petal', gender: 'F', year: 2003, keeper: 'Dave', enclosure: 'Walled', species: 'Penguin', diet: 'Omnivore', conservation: 'Threatened' },
+        { id: 'A30', name: 'Sammie', gender: 'F', year: 2013, keeper: 'Temi', enclosure: 'Pen', species: 'Sloth', diet: 'Omnivore', conservation: 'Endangered' },
+        { id: 'A31', name: 'Lionel', gender: 'M', year: 2016, keeper: 'Kayden', enclosure: 'Moat', species: 'Lion', diet: 'Carnivore', conservation: 'Vulnerable' },
+        { id: 'A32', name: 'Gertrude', gender: 'F', year: 2012, keeper: 'Dave', enclosure: 'Glass', species: 'Gorilla', diet: 'Omnivore', conservation: 'Threatened' },
+        { id: 'A33', name: 'Olive', gender: 'F', year: 2015, keeper: 'Suki', enclosure: 'Fence', species: 'Orang-utan', diet: 'Omnivore', conservation: 'Critically Endangered' },
+        { id: 'A34', name: 'Ossie', gender: 'M', year: 2011, keeper: 'Temi', enclosure: 'Walled', species: 'Orang-utan', diet: 'Omnivore', conservation: 'Critically Endangered' },
+        { id: 'A35', name: 'Lena', gender: 'F', year: 2017, keeper: 'Dave', enclosure: 'Pen', species: 'Leopard', diet: 'Carnivore', conservation: 'Threatened' },
+        { id: 'A36', name: 'Rommy', gender: 'F', year: 2018, keeper: 'Kayden', enclosure: 'Moat', species: 'Rhinoceros', diet: 'Herbivore', conservation: 'Critically Endangered' },
+        { id: 'A37', name: 'Tulisa', gender: 'F', year: 2013, keeper: 'Suki', enclosure: 'Glass', species: 'Tamarin', diet: 'Omnivore', conservation: 'Critically Endangered' },
+        { id: 'A38', name: 'Chrissie', gender: 'F', year: 2000, keeper: 'Dave', enclosure: 'Fence', species: 'Crocodile', diet: 'Carnivore', conservation: 'Vulnerable' },
+        { id: 'A39', name: 'Elsie', gender: 'F', year: 2017, keeper: 'Temi', enclosure: 'Walled', species: 'Elephant', diet: 'Herbivore', conservation: 'Threatened' },
+        { id: 'A40', name: 'Colin', gender: 'M', year: 2015, keeper: 'Dave', enclosure: 'Pen', species: 'Crocodile', diet: 'Carnivore', conservation: 'Vulnerable' },
+        { id: 'A41', name: 'Hattie', gender: 'F', year: 2018, keeper: 'Temi', enclosure: 'Moat', species: 'Hippopotamus', diet: 'Herbivore', conservation: 'Vulnerable' },
+        { id: 'A42', name: 'Robbie', gender: 'M', year: 2017, keeper: 'Dave', enclosure: 'Glass', species: 'Rhinoceros', diet: 'Herbivore', conservation: 'Critically Endangered' },
+        { id: 'A43', name: 'Luna', gender: 'F', year: 2018, keeper: 'Temi', enclosure: 'Fence', species: 'Lion', diet: 'Carnivore', conservation: 'Vulnerable' },
+        { id: 'A44', name: 'Rebbi', gender: 'M', year: 2013, keeper: 'Kayden', enclosure: 'Walled', species: 'Raccoon', diet: 'Omnivore', conservation: 'Least Concern' },
+        { id: 'A45', name: 'Penni', gender: 'F', year: 2000, keeper: 'Suki', enclosure: 'Pen', species: 'Penguin', diet: 'Omnivore', conservation: 'Threatened' },
+        { id: 'A46', name: 'Emmie', gender: 'F', year: 2000, keeper: 'Dave', enclosure: 'Moat', species: 'Elephant', diet: 'Herbivore', conservation: 'Threatened' },
+        { id: 'A47', name: 'Lope', gender: 'M', year: 2017, keeper: 'Dave', enclosure: 'Glass', species: 'Leopard', diet: 'Carnivore', conservation: 'Threatened' },
+        { id: 'A48', name: 'Cressida', gender: 'F', year: 2015, keeper: 'Temi', enclosure: 'Fence', species: 'Chinchilla', diet: 'Herbivore', conservation: 'Endangered' },
+        { id: 'A49', name: 'Tommy', gender: 'M', year: 2018, keeper: 'Kayden', enclosure: 'Walled', species: 'Tamarin', diet: 'Omnivore', conservation: 'Critically Endangered' }
+    ];
+
+    const keepersData = [
+        { id: 'K1', name: 'Dave', dob: '1964-06-18', rank: 'Senior', icon: '👨‍🌾' },
+        { id: 'K2', name: 'Kayden', dob: '1985-01-21', rank: 'Junior', icon: '👩‍🌾' },
+        { id: 'K3', name: 'Suki', dob: '1998-08-09', rank: 'Standard', icon: '👩‍🌾' },
+        { id: 'K4', name: 'Temi', dob: '2000-04-16', rank: 'Senior', icon: '👨‍🌾' }
+    ];
+
+    const enclosuresData = [
+        { id: 'E1', type: 'Moat', location: 'North', icon: '🏞️' },
+        { id: 'E2', type: 'Glass', location: 'South', icon: '🔮' },
+        { id: 'E3', type: 'Fence', location: 'East', icon: '🌲' },
+        { id: 'E4', type: 'Walled', location: 'West', icon: '🧱' },
+        { id: 'E5', type: 'Pen', location: 'North', icon: '✏️' }
+    ];
+
+    const speciesData = [
+        { id: 'S3', name: 'Gorilla', group: 'Mammal', lifestyle: 'Troop', conservation: 'Threatened' },
+        { id: 'S4', name: 'Orang-utan', group: 'Mammal', lifestyle: 'Solitary', conservation: 'Critically Endangered' },
+        { id: 'S6', name: 'Rhinoceros', group: 'Mammal', lifestyle: 'Solitary', conservation: 'Critically Endangered' },
+        { id: 'S7', name: 'Crocodile', group: 'Reptile', lifestyle: 'Social', conservation: 'Vulnerable' },
+        { id: 'S8', name: 'Elephant', group: 'Mammal', lifestyle: 'Herd', conservation: 'Threatened' },
+        { id: 'S11', name: 'Lion', group: 'Mammal', lifestyle: 'Pride', conservation: 'Vulnerable' },
+        { id: 'S13', name: 'Leopard', group: 'Mammal', lifestyle: 'Solitary', conservation: 'Threatened' },
+        { id: 'S16', name: 'Penguin', group: 'Bird', lifestyle: 'Group', conservation: 'Threatened' }
+    ];
+
+    const dietsData = [
+        { id: 'D1', type: 'Omnivore', feeds: 6, icon: '🌾' },
+        { id: 'D2', type: 'Herbivore', feeds: 6, icon: '🌿' },
+        { id: 'D3', type: 'Carnivore', feeds: 4, icon: '🥩' }
+    ];
+
+    // Helper functions
+    function getKeeperAnimalCount(keeperName) { return animalsData.filter(a => a.keeper === keeperName).length; }
+    function getEnclosureAnimalCount(enclosureType) { return animalsData.filter(a => a.enclosure === enclosureType).length; }
+
+    // Render Stats
+    function renderStats() {
+        let endangered = animalsData.filter(a => a.conservation === 'Critically Endangered').length;
+        document.getElementById('statsGrid').innerHTML = `
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-paw"></i></div><div class="stat-number">${animalsData.length}</div><div class="stat-label">Total Animals</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-user-shield"></i></div><div class="stat-number">${keepersData.length}</div><div class="stat-label">Keepers</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-building"></i></div><div class="stat-number">${enclosuresData.length}</div><div class="stat-label">Enclosures</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-leaf"></i></div><div class="stat-number">${speciesData.length}</div><div class="stat-label">Species</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-number">${endangered}</div><div class="stat-label">Critically Endangered</div></div>
+        `;
+    }
+
+    // Filter Animals
+    function filterAnimals() {
+        let search = document.getElementById('animalSearch').value.toLowerCase();
+        let speciesFilter = document.getElementById('speciesFilter').value;
+        let filtered = animalsData.filter(a => (a.name.toLowerCase().includes(search) || a.species.toLowerCase().includes(search) || a.keeper.toLowerCase().includes(search)) && (speciesFilter === '' || a.species === speciesFilter));
+        document.getElementById('animalsTable').innerHTML = filtered.map(a => `
+            <tr>
+                <td>${a.id}</td><td><strong>${a.name}</strong></td>
+                <td><span class="badge ${a.gender==='M'?'badge-male':'badge-female'}">${a.gender}</span></td>
+                <td>${a.year}</td><td>${a.keeper}</td><td>${a.enclosure}</td>
+                <td>${a.species}</td><td>${a.diet}</td>
+                <td><span class="badge ${a.conservation.includes('Critical')?'badge-critical':a.conservation==='Threatened'?'badge-threatened':'badge-vulnerable'}">${a.conservation}</span></td>
+            </tr>
+        `).join('');
+    }
+
+    // Load Keepers
+    function loadKeepers() {
+        document.getElementById('keepersGrid').innerHTML = keepersData.map(k => `
+            <div class="card"><div class="card-icon">${k.icon}</div><h3>${k.name}</h3>
+            <p><strong>ID:</strong> ${k.id}<br><strong>DOB:</strong> ${k.dob}<br><span class="badge badge-${k.rank.toLowerCase()}">${k.rank}</span><br><strong>Animals:</strong> ${getKeeperAnimalCount(k.name)}</p></div>
+        `).join('');
+    }
+
+    // Load Enclosures
+    function loadEnclosures() {
+        document.getElementById('enclosuresGrid').innerHTML = enclosuresData.map(e => `
+            <div class="card"><div class="card-icon">${e.icon}</div><h3>${e.type} Enclosure</h3>
+            <p><strong>ID:</strong> ${e.id}<br><strong>Location:</strong> ${e.location}<br><strong>Animals:</strong> ${getEnclosureAnimalCount(e.type)}</p></div>
+        `).join('');
+    }
+
+    // Load Species
+    function loadSpecies() {
+        document.getElementById('speciesTable').innerHTML = speciesData.map(s => `
+            <tr><td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.group}</td><td>${s.lifestyle}</td>
+            <td><span class="badge ${s.conservation.includes('Critical')?'badge-critical':s.conservation==='Threatened'?'badge-threatened':'badge-vulnerable'}">${s.conservation}</span></td></tr>
+        `).join('');
+    }
+
+    // Load Diets
+    function loadDiets() {
+        document.getElementById('dietsGrid').innerHTML = dietsData.map(d => `
+            <div class="card"><div class="card-icon">${d.icon}</div><h3>${d.type}</h3>
+            <p><strong>ID:</strong> ${d.id}<br><strong>Feeds/day:</strong> ${d.feeds} times</p></div>
+        `).join('');
+    }
+
+    // Load Report (Dave & Temi)
+    function loadReport() {
+        let daveAnimals = animalsData.filter(a => a.keeper === 'Dave');
+        let temiAnimals = animalsData.filter(a => a.keeper === 'Temi');
+        document.getElementById('reportGrid').innerHTML = `
+            <div class="card"><div class="card-icon">👨‍🌾</div><h3>Dave's Animals</h3><p><strong>Total: ${daveAnimals.length}</strong></p><ul style="margin-top:0.8rem; margin-left:1rem;">${daveAnimals.map(a=>`<li>${a.id} - ${a.name} (${a.species})</li>`).join('')}</ul></div>
+            <div class="card"><div class="card-icon">👩‍🌾</div><h3>Temi's Animals</h3><p><strong>Total: ${temiAnimals.length}</strong></p><ul style="margin-top:0.8rem; margin-left:1rem;">${temiAnimals.map(a=>`<li>${a.id} - ${a.name} (${a.species})</li>`).join('')}</ul></div>
+        `;
+        document.getElementById('totalReportCount').innerHTML = `<div class="stat-number">${daveAnimals.length + temiAnimals.length}</div><div>Total animals by Dave & Temi</div>`;
+    }
+
+    // Global Search
+    function globalSearch() {
+        let term = document.getElementById('globalSearchInput').value.toLowerCase();
+        let results = animalsData.filter(a => a.name.toLowerCase().includes(term) || a.species.toLowerCase().includes(term) || a.keeper.toLowerCase().includes(term) || a.enclosure.toLowerCase().includes(term));
+        document.getElementById('globalSearchResults').innerHTML = results.length ? `
+            <div class="table-container"><table class="data-table"><thead><tr><th>ID</th><th>Name</th><th>Species</th><th>Keeper</th><th>Enclosure</th><th>Conservation</th></tr></thead><tbody>
+            ${results.map(a => `<tr><td>${a.id}</td><td>${a.name}</td><td>${a.species}</td><td>${a.keeper}</td><td>${a.enclosure}</td><td><span class="badge ${a.conservation.includes('Critical')?'badge-critical':'badge-threatened'}">${a.conservation}</span></td></tr>`).join('')}
+            </tbody></table></div>
+        ` : '<div class="card" style="text-align:center;">No animals found</div>';
+    }
+
+    // Add Animal
+    function addAnimalToList() {
+        let name = document.getElementById('newName').value;
+        let gender = document.getElementById('newGender').value;
+        let year = parseInt(document.getElementById('newYear').value);
+        let species = document.getElementById('newSpecies').value;
+        let diet = document.getElementById('newDiet').value;
+        let keeper = document.getElementById('newKeeper').value;
+        let enclosure = document.getElementById('newEnclosure').value;
+        
+        if (!name || !year) { document.getElementById('addMsg').innerHTML = '<span style="color:#e63946;">❌ Please fill all fields</span>'; return false; }
+        if (year < 2000 || year > 2025) { document.getElementById('addMsg').innerHTML = '<span style="color:#e63946;">❌ Year must be 2000-2025</span>'; return false; }
+        
+        let newId = `A${Math.floor(Math.random() * 50 + 50)}`;
+        animalsData.push({ id: newId, name, gender, year, keeper, enclosure, species, diet, conservation: 'Least Concern' });
+        
+        document.getElementById('addMsg').innerHTML = `<span style="color:#2d6a4f;">✅ Animal "${name}" added! ID: ${newId}</span>`;
+        document.getElementById('addAnimalForm')?.reset();
+        renderStats();
+        filterAnimals();
+        loadKeepers();
+        loadEnclosures();
+        loadReport();
+        return false;
+    }
+
+    // Charts
+    let enclosureChart, conservationChart;
+    function initCharts() {
+        let encMap = { Moat:0, Glass:0, Fence:0, Walled:0, Pen:0 };
+        let consMap = { 'Critically Endangered':0, Endangered:0, Vulnerable:0, Threatened:0, 'Least Concern':0 };
+        animalsData.forEach(a => { encMap[a.enclosure]++; consMap[a.conservation]++; });
+        if (enclosureChart) enclosureChart.destroy();
+        if (conservationChart) conservationChart.destroy();
+        enclosureChart = new Chart(document.getElementById('enclosureChart'), { type: 'bar', data: { labels: Object.keys(encMap), datasets: [{ label: 'Animals', data: Object.values(encMap), backgroundColor: '#2d6a4f', borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom' } } } });
+        conservationChart = new Chart(document.getElementById('conservationChart'), { type: 'doughnut', data: { labels: Object.keys(consMap), datasets: [{ data: Object.values(consMap), backgroundColor: ['#dc2626','#f97316','#eab308','#f59e0b','#10b981'] }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom' } } } });
+    }
+
+    // UI Functions
+    function toggleTheme() { document.body.classList.toggle('dark'); }
+    function toggleMobileMenu() { document.getElementById('navMenu').classList.toggle('active'); }
+    
+    function showPage(page) {
+        document.querySelectorAll('#homePage, #animalsPage, #keepersPage, #enclosuresPage, #speciesPage, #dietsPage, #addPage, #searchPage, #reportPage').forEach(p => p.style.display = 'none');
+        document.getElementById(page + 'Page').style.display = 'block';
+        if (page === 'home') { renderStats(); initCharts(); }
+        if (page === 'animals') filterAnimals();
+        if (page === 'keepers') loadKeepers();
+        if (page === 'enclosures') loadEnclosures();
+        if (page === 'species') loadSpecies();
+        if (page === 'diets') loadDiets();
+        if (page === 'report') loadReport();
+        document.getElementById('navMenu').classList.remove('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    showPage('home');
+</script>
+</body>
+</html>
