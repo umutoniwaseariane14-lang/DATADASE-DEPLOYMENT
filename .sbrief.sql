@@ -1,22 +1,11 @@
--- ============================================================================
--- GO WILD WILDLIFE PARK DATABASE
--- Complete SQLite Database
--- Run this entire script in VS Code with SQLite extension
--- ============================================================================
 
--- ============================================================================
--- PART 1: CREATE DATABASE AND TABLES
--- ============================================================================
 
--- Open or create database file
+
 .open GoWildPark.db
 
--- Enable foreign key constraints
+
 PRAGMA foreign_keys = ON;
 
--- ============================================================================
--- TABLE 1: tblKeeper
--- ============================================================================
 CREATE TABLE IF NOT EXISTS tblKeeper (
     KeeperID TEXT(3) PRIMARY KEY,
     KeeperName TEXT(30) NOT NULL,
@@ -25,9 +14,7 @@ CREATE TABLE IF NOT EXISTS tblKeeper (
     CHECK (Rank IN ('Senior', 'Standard', 'Junior'))
 );
 
--- ============================================================================
--- TABLE 2: tblEnclosure
--- ============================================================================
+
 CREATE TABLE IF NOT EXISTS tblEnclosure (
     EnclosureID TEXT(3) PRIMARY KEY,
     EnclosureType TEXT(20) NOT NULL,
@@ -36,9 +23,7 @@ CREATE TABLE IF NOT EXISTS tblEnclosure (
     CHECK (Location IN ('North', 'South', 'East', 'West'))
 );
 
--- ============================================================================
--- TABLE 3: tblSpecies
--- ============================================================================
+
 CREATE TABLE IF NOT EXISTS tblSpecies (
     SpeciesID TEXT(5) PRIMARY KEY,
     SpeciesType TEXT(30) NOT NULL,
@@ -50,9 +35,6 @@ CREATE TABLE IF NOT EXISTS tblSpecies (
     CHECK (ConservationStatus IN ('Threatened', 'Critically Endangered', 'Vulnerable', 'Endangered', 'Least Concern'))
 );
 
--- ============================================================================
--- TABLE 4: tblDiet
--- ============================================================================
 CREATE TABLE IF NOT EXISTS tblDiet (
     DietID TEXT(3) PRIMARY KEY,
     DietType TEXT(15) NOT NULL,
@@ -61,9 +43,7 @@ CREATE TABLE IF NOT EXISTS tblDiet (
     CHECK (FeedsPerDay BETWEEN 1 AND 6)
 );
 
--- ============================================================================
--- TABLE 5: tblAnimal
--- ============================================================================
+
 CREATE TABLE IF NOT EXISTS tblAnimal (
     AnimalID TEXT(4) PRIMARY KEY,
     Name TEXT(30) NOT NULL,
@@ -81,18 +61,14 @@ CREATE TABLE IF NOT EXISTS tblAnimal (
     FOREIGN KEY (EnclosureID) REFERENCES tblEnclosure(EnclosureID) ON UPDATE CASCADE
 );
 
--- ============================================================================
--- PART 2: INSERT DATA
--- ============================================================================
 
--- Insert Keepers
 INSERT OR IGNORE INTO tblKeeper (KeeperID, KeeperName, DOB, Rank) VALUES
 ('K1', 'Dave', '1964-06-18', 'Senior'),
 ('K2', 'Kayden', '1985-01-21', 'Junior'),
 ('K3', 'Suki', '1998-08-09', 'Standard'),
 ('K4', 'Temi', '2000-04-16', 'Senior');
 
--- Insert Enclosures
+
 INSERT OR IGNORE INTO tblEnclosure (EnclosureID, EnclosureType, Location) VALUES
 ('E1', 'Moat', 'North'),
 ('E2', 'Glass', 'South'),
@@ -100,13 +76,13 @@ INSERT OR IGNORE INTO tblEnclosure (EnclosureID, EnclosureType, Location) VALUES
 ('E4', 'Walled', 'West'),
 ('E5', 'Pen', 'North');
 
--- Insert Diets
+
 INSERT OR IGNORE INTO tblDiet (DietID, DietType, FeedsPerDay) VALUES
 ('D1', 'Omnivore', 6),
 ('D2', 'Herbivore', 6),
 ('D3', 'Carnivore', 4);
 
--- Insert Species
+
 INSERT OR IGNORE INTO tblSpecies (SpeciesID, SpeciesType, SpeciesGroup, Lifestyle, ConservationStatus) VALUES
 ('S3', 'Gorilla', 'Mammal', 'Troop', 'Threatened'),
 ('S4', 'Orang-utan', 'Mammal', 'Solitary', 'Critically Endangered'),
@@ -126,7 +102,7 @@ INSERT OR IGNORE INTO tblSpecies (SpeciesID, SpeciesType, SpeciesGroup, Lifestyl
 ('S19', 'Kakapo', 'Bird', 'Solitary', 'Endangered'),
 ('S20', 'Hippopotamus', 'Mammal', 'Herd', 'Vulnerable');
 
--- Insert Animals (Complete list from CSV)
+
 INSERT OR IGNORE INTO tblAnimal (AnimalID, Name, Gender, YearArrived, SpeciesID, DietID, KeeperID, EnclosureID) VALUES
 ('A04', 'Oliver', 'M', 2011, 'S3', 'D1', 'K1', 'E2'),
 ('A06', 'Roger', 'M', 2000, 'S4', 'D1', 'K2', 'E3'),
@@ -173,30 +149,26 @@ INSERT OR IGNORE INTO tblAnimal (AnimalID, Name, Gender, YearArrived, SpeciesID,
 ('A48', 'Cressida', 'F', 2015, 'S14', 'D2', 'K4', 'E3'),
 ('A49', 'Tommy', 'M', 2018, 'S15', 'D1', 'K2', 'E4');
 
--- ============================================================================
--- PART 3: QUERIES (Save these for your assignment)
--- ============================================================================
 
--- QUERY 1: Alphabetical list of keepers
 .print '=== QUERY 1: Alphabetical List of Keepers ==='
 SELECT KeeperID, KeeperName, Rank
 FROM tblKeeper
 ORDER BY KeeperName;
 
--- QUERY 2: Number of animals in each enclosure type
+
 .print '=== QUERY 2: Number of Animals per Enclosure Type ==='
 SELECT e.EnclosureType, COUNT(a.AnimalID) AS NumberOfAnimals
 FROM tblEnclosure e
 LEFT JOIN tblAnimal a ON e.EnclosureID = a.EnclosureID
 GROUP BY e.EnclosureType;
 
--- QUERY 3: Parameter query for keeper rank (using Senior as example)
+
 .print '=== QUERY 3: Keepers with Rank = Senior ==='
 SELECT KeeperName, DOB
 FROM tblKeeper
 WHERE Rank = 'Senior';
 
--- QUERY 4: Species with total feeds more than 3 per day
+
 .print '=== QUERY 4: Species with Total Feeds > 3 ==='
 SELECT s.SpeciesType, SUM(d.FeedsPerDay) AS TotalFeeds
 FROM tblAnimal a
@@ -205,7 +177,6 @@ INNER JOIN tblDiet d ON a.DietID = d.DietID
 GROUP BY s.SpeciesType
 HAVING SUM(d.FeedsPerDay) > 3;
 
--- QUERY 5: Omnivores that are critically endangered
 .print '=== QUERY 5: Omnivores Critically Endangered ==='
 SELECT a.AnimalID, a.YearArrived, a.SpeciesID, a.KeeperID
 FROM tblAnimal a
@@ -214,9 +185,7 @@ INNER JOIN tblDiet d ON a.DietID = d.DietID
 WHERE d.DietType = 'Omnivore' 
   AND s.ConservationStatus = 'Critically Endangered';
 
--- ============================================================================
--- PART 4: REPORT FOR DAVE AND TEMI
--- ============================================================================
+
 .print '=== REPORT: Animals supervised by Dave and Temi ==='
 SELECT k.KeeperName, a.AnimalID, a.Name, s.SpeciesType
 FROM tblAnimal a
@@ -225,7 +194,7 @@ INNER JOIN tblSpecies s ON a.SpeciesID = s.SpeciesID
 WHERE k.KeeperName IN ('Dave', 'Temi')
 ORDER BY k.KeeperName, a.Name;
 
--- Count per keeper
+
 .print '=== COUNT PER KEEPER ==='
 SELECT k.KeeperName, COUNT(a.AnimalID) AS NumberOfAnimals
 FROM tblAnimal a
@@ -233,52 +202,46 @@ INNER JOIN tblKeeper k ON a.KeeperID = k.KeeperID
 WHERE k.KeeperName IN ('Dave', 'Temi')
 GROUP BY k.KeeperName;
 
--- Overall total
+
 .print '=== OVERALL TOTAL ==='
 SELECT COUNT(*) AS TotalAnimals
 FROM tblAnimal a
 INNER JOIN tblKeeper k ON a.KeeperID = k.KeeperID
 WHERE k.KeeperName IN ('Dave', 'Temi');
 
--- ============================================================================
--- PART 5: VALIDATION TESTS
--- ============================================================================
+
 .print '=== VALIDATION TESTS ==='
 
--- Test 1: Check Gender values (should only be M or F)
+
 SELECT 'Test 1: Invalid Gender values' AS Test,
        COUNT(*) AS Count
 FROM tblAnimal
 WHERE Gender NOT IN ('M', 'F');
-
--- Test 2: Check YearArrived range (should be between 2000 and 2025)
 SELECT 'Test 2: YearArrived out of range' AS Test,
        COUNT(*) AS Count
 FROM tblAnimal
 WHERE YearArrived < 2000 OR YearArrived > 2025;
 
--- Test 3: Check Rank values (should be Senior, Standard, Junior)
+
 SELECT 'Test 3: Invalid Rank values' AS Test,
        COUNT(*) AS Count
 FROM tblKeeper
 WHERE Rank NOT IN ('Senior', 'Standard', 'Junior');
 
--- Test 4: Check FeedsPerDay range (should be between 1 and 6)
+
 SELECT 'Test 4: FeedsPerDay out of range' AS Test,
        COUNT(*) AS Count
 FROM tblDiet
 WHERE FeedsPerDay < 1 OR FeedsPerDay > 6;
 
--- Test 5: Check foreign key integrity (animals with invalid species)
+
 SELECT 'Test 5: Animals with invalid SpeciesID' AS Test,
        COUNT(*) AS Count
 FROM tblAnimal a
 LEFT JOIN tblSpecies s ON a.SpeciesID = s.SpeciesID
 WHERE s.SpeciesID IS NULL;
 
--- ============================================================================
--- DATABASE SUMMARY
--- ============================================================================
+
 .print '=== DATABASE SUMMARY ==='
 SELECT 'tblKeeper' AS TableName, COUNT(*) AS RowCount FROM tblKeeper
 UNION ALL
